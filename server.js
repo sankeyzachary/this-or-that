@@ -12,7 +12,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 const questions = [
   { id: 1, optionA: 'Cookies', optionB: 'Ice Cream', optionC: 'Cake', emoji_a: '🍪', emoji_b: '🍦', emoji_c: '🎂' },
   { id: 2, optionA: 'Beach', optionB: 'Mountains', optionC: 'City', emoji_a: '🏖️', emoji_b: '🏔️', emoji_c: '🏙️' },
-  { id: 3, optionA: 'Netflix', optionB: 'YouTube', optionC: 'TikTok', emoji_a: '🎬', emoji_b: '📺', emoji_c: '📱', img_a: '/images/netflix.png', img_b: '/images/youtube.webp', img_c: '/images/tiktok.webp' },
+  { id: 3, optionA: 'Netflix', optionB: 'YouTube', optionC: 'Pinterest', emoji_a: '🎬', emoji_b: '📺', emoji_c: '📌', img_a: '/images/netflix.png', img_b: '/images/youtube.webp', img_c: '/images/pinterest.webp' },
   { id: 4, optionA: 'Morning', optionB: 'Night Owl', optionC: 'Afternoon', emoji_a: '🌅', emoji_b: '🦉', emoji_c: '☀️' },
   { id: 5, optionA: 'Cats', optionB: 'Dogs', optionC: 'Fish', emoji_a: '🐱', emoji_b: '🐶', emoji_c: '🐟' },
   { id: 6, optionA: 'Pizza', optionB: 'Tacos', optionC: 'Sushi', emoji_a: '🍕', emoji_b: '🌮', emoji_c: '🍣' },
