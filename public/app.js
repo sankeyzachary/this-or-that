@@ -492,6 +492,7 @@ let goActive = false;
 
 function showGoOverlay() {
   if (goShownForQuestion === state.currentQuestion) return;
+  if (state.locked) return;
   goShownForQuestion = state.currentQuestion;
   goActive = true;
   const overlay = document.getElementById('goOverlay');
