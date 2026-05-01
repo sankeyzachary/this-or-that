@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>This or That or That</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Landing / Login Screen -->
+    <div id="landing" class="screen active">
+      <div class="landing-content">
+        <h1 class="logo">THIS <span class="or">or</span> THAT <span class="or">or</span> THAT</h1>
+        <p class="tagline">Tap your choice. Every click counts.</p>
+        <div class="landing-buttons">
+          <button id="joinBtn" class="btn btn-play">Join Game</button>
+          <button id="adminBtn" class="btn btn-admin">Admin Login</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="adminModal" class="modal hidden">
+      <div class="modal-content">
+        <h2>Admin Login</h2>
+        <input type="password" id="adminPw" placeholder="Enter password" autocomplete="off">
+        <p id="loginError" class="error hidden">Wrong password. Try again.</p>
+        <div class="modal-buttons">
+          <button id="loginSubmit" class="btn btn-play">Login</button>
+          <button id="loginCancel" class="btn btn-ghost">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Waiting Screen (player joined but game not started) -->
+    <div id="waiting" class="screen hidden">
+      <div class="waiting-content">
+        <div class="bounce-emoji" id="bounceEmoji">🍪</div>
+        <h2>Waiting for the host to start...</h2>
+        <p>Get ready to pick your side!</p>
+      </div>
+    </div>
+
+    <!-- Instructions Screen (after game starts, before first question) -->
+    <div id="instructions" class="screen hidden">
+      <div class="instructions-content">
+        <h1 class="instructions-title">HOW TO PLAY</h1>
+        <div class="instructions-steps">
+          <div class="instruction-step">
+            <span class="step-number">1</span>
+            <p>You'll see three options on screen</p>
+          </div>
+          <div class="instruction-step">
+            <span class="step-number">2</span>
+            <p>Tap your favorite as many times as you can</p>
+          </div>
+          <div class="instruction-step">
+            <span class="step-number">3</span>
+            <p>Every tap counts as a vote</p>
+          </div>
+          <div class="instruction-step">
+            <span class="step-number">4</span>
+            <p>You have 15 seconds per round — go fast!</p>
+          </div>
+        </div>
+        <p class="instructions-ready">Get ready...</p>
+      </div>
+    </div>
+
+    <!-- Game Screen (player view) -->
+    <div id="game" class="screen hidden">
+      <div class="game-header">
+        <span class="question-counter" id="questionCounter">1 / 10</span>
+        <span class="game-timer" id="gameTimer">15</span>
+        <span class="game-title">THIS or THAT or THAT</span>
+      </div>
+      <div class="game-area three-options">
+        <div class="option option-a" id="optionA">
+          <div class="option-emoji" id="emojiA"></div>
+          <h2 class="option-label" id="labelA">Option A</h2>
+          <div class="vote-count" id="countA">0</div>
+        </div>
+        <div class="option option-b" id="optionB">
+          <div class="option-emoji" id="emojiB"></div>
+          <h2 class="option-label" id="labelB">Option B</h2>
+          <div class="vote-count" id="countB">0</div>
+        </div>
+        <div class="option option-c" id="optionC">
+          <div class="option-emoji" id="emojiC"></div>
+          <h2 class="option-label" id="labelC">Option C</h2>
+          <div class="vote-count" id="countC">0</div>
+        </div>
+      </div>
+      <div id="lockedOverlay" class="locked-overlay hidden">
+        <div class="locked-message">LOCKED</div>
+      </div>
+      <div id="goOverlay" class="go-overlay hidden">
+        <div class="go-message">GO!</div>
+      </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="admin" class="screen hidden">
+      <!-- Top controls -->
+      <div class="admin-top-controls">
+        <button id="adminResults" class="btn btn-results hidden">Show Results</button>
+        <button id="adminStart" class="btn btn-play">Start Game</button>
+        <button id="adminReset" class="btn btn-ghost hidden">Reset Game</button>
+      </div>
+
+      <!-- Player mirror: waiting state -->
+      <div id="adminWaiting" class="admin-player-mirror">
+        <div class="bounce-emoji admin-bounce" id="adminBounceEmoji">🍪</div>
+        <h2>Players see: Waiting for host...</h2>
+        <p class="tagline">Get ready to pick your side!</p>
+      </div>
+
+      <!-- Player mirror: instructions/how to play -->
+      <div id="adminInstructions" class="admin-player-mirror hidden">
+        <h1 class="instructions-title" style="font-size:1.8rem;">HOW TO PLAY</h1>
+        <div class="instructions-steps admin-instructions-steps">
+          <div class="instruction-step">
+            <span class="step-number">1</span>
+            <p>You'll see three options on screen</p>
+          </div>
+          <div class="instruction-step">
+            <span class="step-number">2</span>
+            <p>Tap your favorite as many times as you can</p>
+          </div>
+          <div class="instruction-step">
+            <span class="step-number">3</span>
+            <p>Every tap counts as a vote</p>
+          </div>
+          <div class="instruction-step">
+            <span class="step-number">4</span>
+            <p>You have 15 seconds per round — go fast!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Player mirror: active game question with live tallies -->
+      <div id="adminGame" class="admin-player-mirror hidden">
+        <div class="admin-game-header">
+          <span class="question-counter" id="adminCounter">1 / 16</span>
+          <span class="admin-timer" id="adminTimer">15</span>
+        </div>
+        <div class="admin-question-display">
+          <div class="admin-option admin-option-a">
+            <div class="admin-opt-emoji" id="adminEmojiA">🍪</div>
+            <span class="admin-opt-label" id="adminLabelA">Cookies</span>
+            <span class="admin-vote-num blurred-tally" id="adminVoteA">0</span>
+          </div>
+          <div class="admin-option admin-option-b">
+            <div class="admin-opt-emoji" id="adminEmojiB">🍦</div>
+            <span class="admin-opt-label" id="adminLabelB">Ice Cream</span>
+            <span class="admin-vote-num blurred-tally" id="adminVoteB">0</span>
+          </div>
+          <div class="admin-option admin-option-c">
+            <div class="admin-opt-emoji" id="adminEmojiC">🎂</div>
+            <span class="admin-opt-label" id="adminLabelC">Cake</span>
+            <span class="admin-vote-num blurred-tally" id="adminVoteC">0</span>
+          </div>
+        </div>
+        <div class="admin-game-controls">
+          <button id="adminPrev" class="btn btn-ghost" disabled>Previous</button>
+          <button id="adminNext" class="btn btn-play">Next</button>
+        </div>
+      </div>
+
+      <!-- Bottom controls -->
+      <div class="admin-bottom-controls">
+        <button id="adminBounceBtn" class="btn btn-ghost">Tweak Bounce</button>
+        <button id="adminFloaterBtn" class="btn btn-ghost">Tweak Floaters</button>
+      </div>
+
+      <!-- Bounce Tweaker Panel -->
+      <div id="bounceTweaker" class="bounce-tweaker hidden">
+        <div class="tweaker-header">
+          <h3>Bounce Tweaker</h3>
+          <button id="closeTweaker" class="btn btn-ghost">Close</button>
+        </div>
+        <div class="tweaker-preview">
+          <div class="tweaker-emoji" id="tweakerEmoji">🍪</div>
+        </div>
+        <div class="tweaker-controls">
+          <label>Duration (s): <span id="durationVal">0.6</span>
+            <input type="range" id="tweakDuration" min="0.3" max="2" step="0.05" value="0.6">
+          </label>
+          <label>Height (px): <span id="heightVal">120</span>
+            <input type="range" id="tweakHeight" min="40" max="200" step="5" value="120">
+          </label>
+          <label>Cubic Bezier X1: <span id="x1Val">0.5</span>
+            <input type="range" id="tweakX1" min="0" max="1" step="0.05" value="0.5">
+          </label>
+          <label>Cubic Bezier Y1: <span id="y1Val">0</span>
+            <input type="range" id="tweakY1" min="0" max="1" step="0.05" value="0">
+          </label>
+          <label>Cubic Bezier X2: <span id="x2Val">1</span>
+            <input type="range" id="tweakX2" min="0" max="1" step="0.05" value="1">
+          </label>
+          <label>Cubic Bezier Y2: <span id="y2Val">0.5</span>
+            <input type="range" id="tweakY2" min="0" max="1" step="0.05" value="0.5">
+          </label>
+        </div>
+        <div class="tweaker-output">
+          <p>CSS Code:</p>
+          <pre id="tweakerCode"></pre>
+          <div style="display:flex;gap:12px;">
+            <button id="copyTweakerCode" class="btn btn-play">Copy Code</button>
+            <button id="resetTweaker" class="btn btn-ghost">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floater Tweaker Panel -->
+      <div id="floaterTweaker" class="bounce-tweaker hidden">
+        <div class="tweaker-header">
+          <h3>Balloon Floater Editor</h3>
+          <button id="closeFloater" class="btn btn-ghost">Close</button>
+        </div>
+        <div class="floater-preview" id="floaterPreview">
+          <p style="color:var(--text-dim);font-size:0.8rem;position:absolute;top:8px;left:8px;">Click to test</p>
+        </div>
+        <div class="tweaker-controls">
+          <label>Min Duration (s): <span id="floatMinDurVal">4</span>
+            <input type="range" id="floatMinDur" min="1" max="10" step="0.5" value="4">
+          </label>
+          <label>Max Duration (s): <span id="floatMaxDurVal">6</span>
+            <input type="range" id="floatMaxDur" min="1" max="10" step="0.5" value="6">
+          </label>
+          <label>Side Drift (px): <span id="floatDriftVal">0</span>
+            <input type="range" id="floatDrift" min="0" max="100" step="5" value="0">
+          </label>
+          <label>Wobble Amount (deg): <span id="floatWobbleVal">0</span>
+            <input type="range" id="floatWobble" min="0" max="30" step="1" value="0">
+          </label>
+          <label>Wobble Speed (s): <span id="floatWobbleSpeedVal">1</span>
+            <input type="range" id="floatWobbleSpeed" min="0.3" max="3" step="0.1" value="1">
+          </label>
+          <label>Min Size (rem): <span id="floatMinSizeVal">1.5</span>
+            <input type="range" id="floatMinSize" min="0.5" max="4" step="0.25" value="1.5">
+          </label>
+          <label>Max Size (rem): <span id="floatMaxSizeVal">3</span>
+            <input type="range" id="floatMaxSize" min="1" max="6" step="0.25" value="3">
+          </label>
+        </div>
+        <div class="tweaker-output">
+          <p>Config Code:</p>
+          <pre id="floaterCode"></pre>
+          <div style="display:flex;gap:12px;">
+            <button id="copyFloaterCode" class="btn btn-play">Copy Code</button>
+            <button id="resetFloater" class="btn btn-ghost">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Screen (Admin only) - single question review -->
+    <div id="results" class="screen hidden">
+      <div class="results-nav">
+        <button id="resultsPrev" class="btn btn-ghost">Prev</button>
+        <span class="question-counter" id="resultsCounter">1 / 10</span>
+        <button id="resultsNext" class="btn btn-ghost">Next</button>
+      </div>
+      <div class="game-area three-options results-area">
+        <div class="option option-a" id="resultOptionA">
+          <div class="option-emoji" id="resultEmojiA"></div>
+          <h2 class="option-label" id="resultLabelA">Option A</h2>
+          <div class="vote-count" id="resultCountA">0</div>
+        </div>
+        <div class="option option-b" id="resultOptionB">
+          <div class="option-emoji" id="resultEmojiB"></div>
+          <h2 class="option-label" id="resultLabelB">Option B</h2>
+          <div class="vote-count" id="resultCountB">0</div>
+        </div>
+        <div class="option option-c" id="resultOptionC">
+          <div class="option-emoji" id="resultEmojiC"></div>
+          <h2 class="option-label" id="resultLabelC">Option C</h2>
+          <div class="vote-count" id="resultCountC">0</div>
+        </div>
+      </div>
+      <div class="results-bottom-nav">
+        <button id="resultsBack" class="btn btn-ghost">Back to Admin</button>
+        <button id="resultsReset" class="btn btn-play">New Game</button>
+      </div>
+    </div>
+
+    <!-- Game Over Screen (Players see this) -->
+    <div id="gameover" class="screen hidden">
+      <div class="waiting-content">
+        <h1 class="results-title">Game Over!</h1>
+        <p class="tagline">Thanks for playing! The host is reviewing results.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
