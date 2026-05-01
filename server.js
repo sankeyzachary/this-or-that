@@ -75,6 +75,8 @@ function resetGame() {
 }
 
 io.on('connection', (socket) => {
+  const voteCounts = {};
+
   socket.emit('gameState', { ...gameState, questions });
 
   socket.on('adminLogin', (password) => {
@@ -142,6 +144,9 @@ io.on('connection', (socket) => {
   socket.on('vote', ({ questionIndex, option }) => {
     if (!gameState.locked && gameState.started && !gameState.finished) {
       if (questionIndex === gameState.currentQuestion) {
+        const key = `${questionIndex}`;
+        voteCounts[key] = (voteCounts[key] || 0) + 1;
+        if (voteCounts[key] > 100) return;
         if (option === 'a') gameState.votes[questionIndex].a++;
         if (option === 'b') gameState.votes[questionIndex].b++;
         if (option === 'c') gameState.votes[questionIndex].c++;
