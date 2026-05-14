@@ -39,6 +39,11 @@
         <div class="bounce-emoji" id="bounceEmoji">🍪</div>
         <h2>Waiting for the host to start...</h2>
         <p>Get ready to pick your side!</p>
+        <div class="name-input-group">
+          <input type="text" id="playerName" placeholder="Enter your name" maxlength="20" autocomplete="off">
+          <button id="nameSubmit" class="btn btn-play">Join</button>
+        </div>
+        <p id="nameConfirm" class="name-confirm hidden"></p>
       </div>
     </div>
 
@@ -114,6 +119,10 @@
         <div class="bounce-emoji admin-bounce" id="adminBounceEmoji">🍪</div>
         <h2>Players see: Waiting for host...</h2>
         <p class="tagline">Get ready to pick your side!</p>
+        <div class="admin-player-list">
+          <h3>Players joined: <span id="playerCount">0</span></h3>
+          <div id="playerNames" class="player-names"></div>
+        </div>
       </div>
 
       <!-- Player mirror: instructions/how to play -->

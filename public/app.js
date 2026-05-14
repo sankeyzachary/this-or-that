@@ -3,6 +3,7 @@ const socket = io();
 let state = {};
 let isAdmin = false;
 let isPlayer = false;
+let playerResults = {};
 let myClicks = { a: 0, b: 0, c: 0 };
 let clickSpeed = { a: 0, b: 0, c: 0 };
 let lastClickTime = { a: 0, b: 0, c: 0 };
@@ -75,6 +76,41 @@ function attemptLogin() {
   socket.emit('adminLogin', pw);
 }
 
+// Player name submission
+document.getElementById('nameSubmit').addEventListener('click', submitName);
+document.getElementById('playerName').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') submitName();
+});
+
+function submitName() {
+  const name = document.getElementById('playerName').value.trim();
+  if (name) {
+    socket.emit('setName', name);
+    document.getElementById('playerName').disabled = true;
+    document.getElementById('nameSubmit').classList.add('hidden');
+    document.getElementById('nameConfirm').textContent = `You're in, ${name}!`;
+    document.getElementById('nameConfirm').classList.remove('hidden');
+  }
+}
+
+// Player list (admin)
+socket.on('playerList', (names) => {
+  const countEl = document.getElementById('playerCount');
+  const namesEl = document.getElementById('playerNames');
+  if (countEl) countEl.textContent = names.length;
+  if (namesEl) {
+    namesEl.innerHTML = names.map(n => `<span class="player-tag">${n}</span>`).join('');
+  }
+});
+
+// Player results for showing names on winning choices
+socket.on('playerResults', (results) => {
+  playerResults = results;
+  if (screens.results.classList.contains('active')) {
+    renderResults();
+  }
+});
+
 socket.on('adminAuth', (success) => {
   if (success) {
     isAdmin = true;
@@ -124,6 +160,7 @@ document.getElementById('adminResults').addEventListener('click', () => {
   }).sort((a, b) => b.spread - a.spread).map(item => item.index);
 
   resultsIndex = 0;
+  socket.emit('getPlayerResults');
   showScreen('results');
   renderResults();
 });
@@ -650,6 +687,24 @@ function renderResults() {
   // If all tied, remove loser class
   if (winners.length === 3) {
     [optA, optB, optC].forEach(el => el.classList.remove('loser-side'));
+  }
+
+  // Show player names on winning option(s)
+  [optA, optB, optC].forEach(el => {
+    const existing = el.querySelector('.winner-names');
+    if (existing) existing.remove();
+  });
+  const qResults = playerResults[qi];
+  if (qResults) {
+    winners.forEach(key => {
+      const names = qResults[key];
+      if (names && names.length > 0) {
+        const namesDiv = document.createElement('div');
+        namesDiv.className = 'winner-names';
+        namesDiv.textContent = names.join(', ');
+        optMap[key].appendChild(namesDiv);
+      }
+    });
   }
 
   // Clear existing floating emojis

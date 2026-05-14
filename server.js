@@ -38,6 +38,10 @@ let gameState = {
   votes: questions.map(() => ({ a: 0, b: 0, c: 0 })),
 };
 
+let players = {}; // socketId -> { name }
+let playerVotesMap = {}; // socketId -> { questionIndex -> 'a'|'b'|'c' }
+let playerClicksMap = {}; // socketId -> { questionIndex -> { a, b, c } }
+
 let timerInterval = null;
 
 function startTimer() {
@@ -83,15 +87,37 @@ io.on('connection', (socket) => {
     if (password === 'admin') {
       socket.emit('adminAuth', true);
       socket.join('admins');
+      socket.emit('playerList', Object.values(players).map(p => p.name));
     } else {
       socket.emit('adminAuth', false);
     }
   });
 
+  socket.on('setName', (name) => {
+    if (typeof name === 'string' && name.trim().length > 0) {
+      players[socket.id] = { name: name.trim().substring(0, 20) };
+      io.to('admins').emit('playerList', Object.values(players).map(p => p.name));
+    }
+  });
+
+  socket.on('disconnect', () => {
+    delete players[socket.id];
+    io.to('admins').emit('playerList', Object.values(players).map(p => p.name));
+  });
+
   socket.on('startGame', () => {
-    resetGame();
-    gameState.started = true;
-    gameState.showingInstructions = true;
+    stopTimer();
+    gameState = {
+      started: true,
+      showingInstructions: true,
+      currentQuestion: 0,
+      locked: false,
+      finished: false,
+      timer: 15,
+      votes: questions.map(() => ({ a: 0, b: 0, c: 0 })),
+    };
+    playerVotesMap = {};
+    playerClicksMap = {};
     io.emit('gameState', { ...gameState, questions });
   });
 
@@ -150,9 +176,36 @@ io.on('connection', (socket) => {
         if (option === 'a') gameState.votes[questionIndex].a++;
         if (option === 'b') gameState.votes[questionIndex].b++;
         if (option === 'c') gameState.votes[questionIndex].c++;
+
+        // Track this player's clicks per option per question
+        if (!playerClicksMap[socket.id]) playerClicksMap[socket.id] = {};
+        if (!playerClicksMap[socket.id][questionIndex]) {
+          playerClicksMap[socket.id][questionIndex] = { a: 0, b: 0, c: 0 };
+        }
+        playerClicksMap[socket.id][questionIndex][option]++;
+        const counts = playerClicksMap[socket.id][questionIndex];
+        const maxClicks = Math.max(counts.a, counts.b, counts.c);
+        if (!playerVotesMap[socket.id]) playerVotesMap[socket.id] = {};
+        if (counts.a === maxClicks) playerVotesMap[socket.id][questionIndex] = 'a';
+        else if (counts.b === maxClicks) playerVotesMap[socket.id][questionIndex] = 'b';
+        else playerVotesMap[socket.id][questionIndex] = 'c';
+
         io.emit('voteUpdate', { questionIndex, votes: gameState.votes[questionIndex] });
       }
     }
+  });
+
+  socket.on('getPlayerResults', () => {
+    const results = {};
+    for (const [sid, votes] of Object.entries(playerVotesMap)) {
+      const name = players[sid]?.name;
+      if (!name) continue;
+      for (const [qi, choice] of Object.entries(votes)) {
+        if (!results[qi]) results[qi] = { a: [], b: [], c: [] };
+        results[qi][choice].push(name);
+      }
+    }
+    socket.emit('playerResults', results);
   });
 });
 
